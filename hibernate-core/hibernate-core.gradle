@@ -252,7 +252,7 @@ artifacts {
 }
 
 compileTestJava {
-    options.compilerArgs += [ "-AsuppressJakartaDataMetamodel=true" ]
+    options.compilerArgs.add( "-AsuppressJakartaDataMetamodel=true" )
 }
 
 tasks.register( "generateAnnotationClasses", JavaCompile ) {
@@ -372,7 +372,9 @@ tasks.withType( Test.class ).configureEach { test ->
 
 tasks.named( "javadoc", Javadoc ) {
     configure(options) {
-        overview = rootProject.file( "shared/javadoc/overview.html" )
+        // overview migrated to Property<String>: set the file path string explicitly
+        // (the old String setter relied on Groovy coercing the File via toString()).
+        overview.set( rootProject.file( "shared/javadoc/overview.html" ).path )
         exclude( "**/internal/**", "org/hibernate/boot/jaxb/**", "org/hibernate/tuple/**", "org/hibernate/grammars/hql/**" )
     }
 }

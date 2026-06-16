@@ -18,8 +18,12 @@ pluginManagement {
 plugins {
     id 'org.hibernate.orm.build.env-settings'
     id 'org.hibernate.orm.build.jdks-settings'
-    id 'com.gradle.develocity' version '4.4.2'
-    id 'com.gradle.common-custom-user-data-gradle-plugin' version '2.6.0'
+    // Develocity build-scan/cache plugins disabled for the Gradle 10 Provider API preview:
+    // com.gradle.develocity 4.4.2's Gradle 9 compatibility bridge calls the internal
+    // GradleEnterprisePluginConfig.getDevelocityUrl(), which is absent in this preview
+    // distribution (NoSuchMethodError). Build scans are not needed to validate the migration.
+    // id 'com.gradle.develocity' version '4.4.2'
+    // id 'com.gradle.common-custom-user-data-gradle-plugin' version '2.6.0'
 }
 
 dependencyResolutionManagement {
@@ -118,12 +122,9 @@ buildCache {
         // do not use local build cache for CI jobs, period!
         enabled = !settings.ext.isCiEnvironment
     }
-    remote(develocity.buildCache) {
-        enabled = settings.ext.useRemoteCache
-        // Check access key presence to avoid build cache errors on PR builds when access key is not present
-        def accessKey = System.getenv("DEVELOCITY_ACCESS_KEY")
-        push = settings.ext.populateRemoteBuildCache && accessKey
-    }
+    // Remote Develocity build cache disabled along with the Develocity plugin (see plugins block above);
+    // the `develocity` extension is no longer available under the Gradle 10 preview distribution.
+
 }
 
 include 'hibernate-core'

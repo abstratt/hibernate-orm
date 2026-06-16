@@ -154,7 +154,7 @@ public class JavaModulePlugin implements Plugin<Project> {
 
 	private void configureJavadocTasks(Project project, SourceSet mainSourceSet, JdkVersionConfig jdkVersionsConfig) {
 		project.getTasks().named( mainSourceSet.getJavadocTaskName(), Javadoc.class, (task) -> {
-			task.getOptions().setJFlags( javadocFlags( project ) );
+			task.getOptions().getJFlags().set( javadocFlags( project ) );
 			if ( jdkVersionsConfig.isExplicit() ) {
 				task.doFirst( new Action<Task>() {
 					@Override
@@ -179,8 +179,9 @@ public class JavaModulePlugin implements Plugin<Project> {
 		ForkOptions forOptions = compileTask
 				.getOptions()
 				.getForkOptions();
-		final List<String> mergedArgs = new ArrayList<>( forOptions.getJvmArgs() );
+		// jvmArgs migrated to ListProperty<String>: resolve the current value to build the merged list, then set it back.
+		final List<String> mergedArgs = new ArrayList<>( forOptions.getJvmArgs().get() );
 		Collections.addAll( mergedArgs, newArgs );
-		forOptions.setJvmArgs( mergedArgs );
+		forOptions.getJvmArgs().set( mergedArgs );
 	}
 }
